@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>aisolver-chat — mock demo (source)</title>
+  <style>
+    html, body { margin: 0; height: 100%; }
+    #frame { display: flex; flex-direction: column; height: 100vh; max-width: 860px; margin: 0 auto; }
+    #bar { padding: 10px 14px; font: 13px -apple-system, sans-serif; border-bottom: 1px solid #ddd;
+           display: flex; gap: 12px; align-items: center; }
+    #root { flex: 1; min-height: 0; }
+    a { color: #35c; }
+  </style>
+</head>
+<body>
+  <div id="frame">
+    <div id="bar">
+      <strong>aisolver-chat</strong> · mock adapter (zero network) · source build
+      <button id="dark" type="button">toggle dark</button>
+      <a href="/dist.html">→ built-bundle test page</a>
+    </div>
+    <div id="root"></div>
+  </div>
+  <script type="module" src="/main.tsx"></script>
+</body>
+</html>

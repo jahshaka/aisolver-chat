@@ -1,0 +1,46 @@
+{
+  "name": "aisolver-chat",
+  "version": "0.1.0",
+  "description": "Standalone build of @aisolver/chat-ui \u2014 the aisolver chat surface as an embeddable library (React + react-query bundled, tokens CSS included). Verbatim upstream copy lives in upstream/; see PROVENANCE.md.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/aisolver-chat.js",
+      "types": "./standalone/index.ts"
+    },
+    "./source": "./standalone/index.ts",
+    "./upstream": "./upstream/src/index.ts",
+    "./upstream/protocol": "./upstream/src/protocol/index.ts",
+    "./upstream/mock": "./upstream/src/mock/index.ts",
+    "./styles.css": "./dist/aisolver-chat.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "demo": "vite --config vite.demo.config.ts",
+    "demo:preview": "vite preview --config vite.demo.config.ts",
+    "test:build": "npm run typecheck && npm run build && node tools/smoke-dist.mjs",
+    "lint:tokens": "node upstream/tools/check-tokens.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.60.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0",
+    "@types/node": "^22.0.0"
+  },
+  "license": "MIT",
+  "author": "jahshaka",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jahshaka/aisolver-chat.git"
+  }
+}

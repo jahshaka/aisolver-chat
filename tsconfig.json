@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": [
+      "vite/client",
+      "node"
+    ],
+    "paths": {
+      "@aisolver/chat-ui": [
+        "./upstream/src/index.ts"
+      ],
+      "@aisolver/chat-ui/protocol": [
+        "./upstream/src/protocol/index.ts"
+      ],
+      "@aisolver/chat-ui/mock": [
+        "./upstream/src/mock/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "standalone/**/*",
+    "demo/**/*",
+    "upstream/src/**/*",
+    "vite.config.ts",
+    "vite.demo.config.ts"
+  ]
+}

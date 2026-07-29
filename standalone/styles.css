@@ -1,0 +1,93 @@
+/* aisolver-chat — standalone stylesheet.
+ *
+ * Tailwind v4 generates the utility classes the upstream markup uses by
+ * scanning the sources named in @source; the @theme block is the 28-token
+ * contract from upstream/tokens.css (:root values verbatim — per that file's
+ * own instruction for Tailwind v4 hosts). The .dark block rides after as
+ * plain CSS custom-property overrides: v4 utilities compile to var(--…)
+ * references, so a host toggling a `.dark` class on <html> flips the theme.
+ * Keep this file in lock-step with upstream/tokens.css on every re-sync
+ * (`npm run lint:tokens` guards the upstream side). */
+@import 'tailwindcss';
+
+@source '../upstream/src';
+@source './';
+
+@theme {
+  /* accent */
+  --color-accent:         oklch(56% 0.19 258);
+  --color-accent-soft:    oklch(95.5% 0.035 258);
+  --color-accent-ink:     oklch(46% 0.18 258);
+  --color-accent-danger:  oklch(60% 0.20 25);
+  --color-accent-done:    oklch(62% 0.15 155);
+  --color-accent-success: oklch(62% 0.15 155);
+  /* ink */
+  --color-ink:       oklch(24% 0.015 260);
+  --color-ink-soft:  oklch(45% 0.012 260);
+  --color-ink-mute:  oklch(62% 0.008 260);
+  --color-ink-faint: oklch(76% 0.005 260);
+  /* lines */
+  --color-line:        oklch(92.5% 0.006 265);
+  --color-line-soft:   oklch(95.5% 0.004 265);
+  --color-line-strong: oklch(87% 0.008 265);
+  /* surfaces */
+  --color-surface: oklch(100% 0 0);
+  --color-bg:      oklch(99.2% 0.003 270);
+  --color-bg-2:    oklch(97.6% 0.005 270);
+  --color-bg-3:    oklch(95.6% 0.013 258);
+  /* status */
+  --color-ok:          oklch(62% 0.15 155);
+  --color-ok-soft:     oklch(94% 0.04 155);
+  --color-danger:      oklch(60% 0.20 25);
+  --color-danger-soft: oklch(94% 0.04 25);
+  /* agent swatch */
+  --color-av-purple: oklch(58% 0.18 305);
+  /* legacy brand ramp */
+  --color-brand-50:  oklch(95.5% 0.035 258);
+  --color-brand-100: oklch(92% 0.06 258);
+  --color-brand-500: oklch(56% 0.19 258);
+  --color-brand-600: oklch(50% 0.20 258);
+  /* shadow + type */
+  --shadow-pop: 0 1px 2px oklch(0% 0 0 / 0.04), 0 6px 24px oklch(0% 0 0 / 0.08);
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Dark overrides — verbatim from upstream/tokens.css. Host-owned activation
+ * via a .dark class on <html> (or any ancestor of the mount element). */
+.dark {
+  /* accent */
+  --color-accent:         oklch(62% 0.18 258);
+  --color-accent-soft:    oklch(30% 0.05 258);
+  --color-accent-ink:     oklch(78% 0.13 258);
+  --color-accent-danger:  oklch(66% 0.19 25);
+  --color-accent-done:    oklch(70% 0.15 155);
+  --color-accent-success: oklch(70% 0.15 155);
+  /* ink */
+  --color-ink:       oklch(93% 0.012 260);
+  --color-ink-soft:  oklch(78% 0.010 260);
+  --color-ink-mute:  oklch(62% 0.008 260);
+  --color-ink-faint: oklch(48% 0.006 260);
+  /* lines (lighter than surface in dark) */
+  --color-line:        oklch(32% 0.010 265);
+  --color-line-soft:   oklch(27% 0.008 265);
+  --color-line-strong: oklch(40% 0.012 265);
+  /* surfaces */
+  --color-surface: oklch(20% 0.010 270);
+  --color-bg:      oklch(17% 0.008 270);
+  --color-bg-2:    oklch(22% 0.010 270);
+  --color-bg-3:    oklch(28% 0.020 258);
+  /* status */
+  --color-ok:          oklch(70% 0.15 155);
+  --color-ok-soft:     oklch(28% 0.05 155);
+  --color-danger:      oklch(66% 0.19 25);
+  --color-danger-soft: oklch(28% 0.06 25);
+  /* agent swatch */
+  --color-av-purple: oklch(66% 0.18 305);
+  /* legacy brand ramp */
+  --color-brand-50:  oklch(30% 0.05 258);
+  --color-brand-100: oklch(34% 0.07 258);
+  --color-brand-500: oklch(62% 0.18 258);
+  --color-brand-600: oklch(68% 0.17 258);
+  /* shadow (deeper alpha — black drops vanish on dark) */
+  --shadow-pop: 0 1px 2px oklch(0% 0 0 / 0.5), 0 6px 24px oklch(0% 0 0 / 0.55);
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>aisolver-chat — built-bundle test (IIFE)</title>
+  <!-- THE NO-BUILD-HOST TEST: exactly what a template-literal admin page would do —
+       one stylesheet, one script tag, one mount call. No module system, no npm. -->
+  <link rel="stylesheet" href="/aisolver-chat.css" />
+  <style>
+    html, body { margin: 0; height: 100%; }
+    #frame { display: flex; flex-direction: column; height: 100vh; max-width: 860px; margin: 0 auto; }
+    #bar { padding: 10px 14px; font: 13px -apple-system, sans-serif; border-bottom: 1px solid #ddd; }
+    #root { flex: 1; min-height: 0; }
+  </style>
+</head>
+<body>
+  <div id="frame">
+    <div id="bar"><strong>aisolver-chat</strong> · built IIFE bundle + mock adapter — the no-build-host smoke page</div>
+    <div id="root"></div>
+  </div>
+  <script src="/aisolver-chat.iife.js"></script>
+  <script>
+    var adapter = AisolverChat.createMockChatAdapter();
+    AisolverChat.mountChat(document.getElementById('root'), {
+      adapter: adapter,
+      chatId: AisolverChat.MOCK_CHAT_ID,
+      currentUser: AisolverChat.MOCK_USER,
+      embedded: true,
+    });
+  </script>
+</body>
+</html>
