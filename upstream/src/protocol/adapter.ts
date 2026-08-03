@@ -189,6 +189,16 @@ export interface ChatTranscribe {
   transcribe(chatId: number, blob: Blob, opts?: { durationMs?: number }): Promise<string>;
 }
 
+/** TTS host policy (the SttConfig idiom): whether speech is actually AVAILABLE on this host — the
+ *  host reports `enabled: false` when its speech engine/key is missing or the operator disabled TTS,
+ *  and the package hides the ▶ affordance instead of showing a button that would fail. */
+export interface TtsConfig {
+  enabled: boolean;
+  /** Voice ids the host accepts (informational; the host clamps regardless). */
+  voices?: string[];
+  default_voice?: string;
+}
+
 /** TTS "speak the response" add-on (optional capability — see `speak?` below). The host owns the
  *  speech engine + its key; the package only ever sees audio bytes. */
 export interface SpeakOptions {
@@ -310,6 +320,11 @@ export interface ChatAdapter {
   /** Optional TTS capability: resolve `text` to spoken audio (the caller plays the Blob). Absent ⇒ the
    *  package hides the per-message ▶ play affordance (risk #8 containment — the aiAssist rule). */
   speak?(text: string, opts?: SpeakOptions): Promise<Blob>;
+  /** Optional TTS POLICY probe (the transcribe.getConfig idiom): when present, the package queries it
+   *  once and shows the ▶ affordance ONLY if `enabled` — so a host missing its speech key can wire
+   *  `speak` unconditionally and still hide the button. Absent ⇒ back-compat: `speak`'s presence alone
+   *  enables the affordance. */
+  speakConfig?(): Promise<TtsConfig>;
 
   // Ambient + env.
   ambient: ChatAmbientBus;

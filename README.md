@@ -59,4 +59,4 @@ non-streaming turn shape) over ~3 host functions. Hosts with richer backends
 
 Embed knobs are `V2ChatThread` props (the same ones aisolver's BI right column
 uses): `embedded`, `hideBubbleActions`, `hideComposerExtras`, `composerRows`,
-`composerAIAssist`, `tts` (with a backend `speak` hook — the host resolves text to an audio Blob; the ▶ play button appears on assistant bubbles only when both are present), … — pass them through `mountChat`.
+`composerAIAssist`, `tts` (with a backend `speak` hook — the host resolves text to an audio Blob; the ▶ play button appears on assistant bubbles only when both are present, and, if a `speakConfig` policy hook is also provided, only when the host reports `{enabled:true}` — i.e. its speech key is actually configured), … — pass them through `mountChat`.
