@@ -103,6 +103,9 @@ export interface ReferenceChatBackend {
   /** Optional TTS hook — resolve text to spoken audio (e.g. POST your host /tts → audio Blob).
    *  Present ⇒ the per-message ▶ play affordance lights up (with the thread's `tts` prop). */
   speak?(text: string, opts?: { chatId?: number; messageId?: number; signal?: AbortSignal }): Promise<Blob>;
+  /** Optional TTS policy probe — return { enabled } from your host (e.g. GET /tts/config). When present,
+   *  the ▶ affordance shows only if enabled (host key present + operator switch on). */
+  speakConfig?(): Promise<{ enabled: boolean; voices?: string[]; default_voice?: string }>;
   transcribe?: ChatTranscribe;
 }
 
@@ -243,6 +246,7 @@ export function createReferenceChatAdapter(
     // TTS add-on (optional-capability rule): expose `speak` ONLY when the backend implements it —
     // present lights the bubble ▶ affordance; absent keeps it hidden (never a stub that throws).
     ...(backend.speak ? { speak: (t: string, o?: { chatId?: number; messageId?: number; signal?: AbortSignal }) => backend.speak!(t, o) } : {}),
+    ...(backend.speakConfig ? { speakConfig: () => backend.speakConfig!() } : {}),
     ambient,
 
     // Extras for the host (not part of the contract):

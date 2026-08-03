@@ -169,6 +169,9 @@ export interface V2ChatThreadProps {
    *  message (audio resolved host-side; the package never holds a speech key). Either half absent ⇒
    *  the affordance is hidden — the composerAIAssist double-gate pattern. */
   tts?: boolean;
+  /** Voice id passed through to `speak` (host-validated/clamped; see `speakConfig().voices` for the
+   *  host's accepted set). Omit for the host default. */
+  ttsVoice?: string;
 }
 
 // ────────────────────────────────────────────────────────────────────
@@ -204,14 +207,29 @@ function ChatThreadInner({
   hideComposerExtras = false,
   composerRows,
   tts = false,
+  ttsVoice,
 }: Omit<V2ChatThreadProps, 'adapter'>): React.ReactElement {
   const qc = useQueryClient();
   const adapter = useChatAdapter();
-  // TTS add-on (double gate): the `tts` prop must be on AND the adapter must implement the optional
-  // `speak` capability — either half absent hides the bubble ▶ affordance entirely.
-  const speakFn = tts && adapter.speak
+  // TTS add-on (triple gate): the `tts` prop must be on AND the adapter must implement the optional
+  // `speak` capability AND — when the adapter also implements the `speakConfig` policy probe — the host
+  // must report `enabled` (i.e. its speech engine/key is actually available). A host without the probe
+  // keeps the two-part gate (back-compat). The probe result is cached per adapter scope (dev-chrome idiom).
+  const wantTts = tts && !!adapter.speak;
+  const ttsConfigQ = useQuery<boolean>({
+    queryKey: ['chat-ui', 'tts-config', adapterScopeId(adapter)],
+    enabled: wantTts && !!adapter.speakConfig,
+    staleTime: Infinity,
+    retry: 0,
+    queryFn: async () => {
+      try { return (await adapter.speakConfig!()).enabled === true; }
+      catch { return false; }   // an unreachable/failing probe hides the affordance, never breaks the thread
+    },
+  });
+  const ttsReady = wantTts && (adapter.speakConfig ? ttsConfigQ.data === true : true);
+  const speakFn = ttsReady
     ? (text: string, opts: { messageId: number; signal?: AbortSignal }) =>
-        adapter.speak!(text, { chatId, messageId: opts.messageId, signal: opts.signal })
+        adapter.speak!(text, { chatId, messageId: opts.messageId, signal: opts.signal, voice: ttsVoice })
     : undefined;
 
   // Karsten 2026-06-01 (v1.615) — env-gate for dev-only chrome, now behind
