@@ -13,6 +13,7 @@ import { BubbleContextMenu } from './BubbleContextMenu.js';
 import {
   ReplyButton,
   CopyButton,
+  PlayButton,
   ReactionButton,
   ReplyQuoteBubble,
   ReactionsRow,
@@ -31,7 +32,7 @@ import { Avatar } from '../primitives/Avatar.js';
 // ────────────────────────────────────────────────────────────────────
 
 export function MessageBubble({
-  message, chatOnly, currentUserId, currentUserName, chatId, navigate, onOpenArtifact, onReply, onReactionToggle, isDevEnv, embedded = false, hideBubbleActions = false,
+  message, chatOnly, currentUserId, currentUserName, chatId, navigate, onOpenArtifact, onReply, onReactionToggle, isDevEnv, embedded = false, hideBubbleActions = false, onSpeak,
 }: {
   message: ChatMessage;
   /** Popover chat-only view — hides the dev-only debug block (the system_progress
@@ -62,6 +63,9 @@ export function MessageBubble({
   /** Hide the per-bubble side actions (reaction/reply/copy) so the bubble
    *  reclaims the ~98px the always-laid-out cluster reserves. Width cap kept. */
   hideBubbleActions?: boolean;
+  /** TTS add-on (optional): resolve message text to spoken audio. Present ⇒ assistant bubbles get a
+   *  hover-reveal ▶ play action (fourth in the cluster); absent ⇒ hidden (the optional-capability rule). */
+  onSpeak?: (text: string, opts: { messageId: number; signal?: AbortSignal }) => Promise<Blob>;
 }): React.ReactElement {
   const isMe = message.sender_id === currentUserId;
 
@@ -284,6 +288,10 @@ export function MessageBubble({
                 quote prepend is NOT included because the user typically
                 wants the message content, not the bookkeeping wrapper. */}
             <CopyButton body={split.body || message.body} />
+            {/* TTS add-on — assistant/other side only (you don't need your own words read back). */}
+            {onSpeak && !isMe ? (
+              <PlayButton text={split.body || message.body} messageId={message.id} speak={onSpeak} />
+            ) : null}
           </div>
         ) : null}
       </div>

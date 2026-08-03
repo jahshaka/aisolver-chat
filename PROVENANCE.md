@@ -25,3 +25,10 @@ one mock fixture error code, and one settings hint string were generalized
 (`ChatThread.tsx`, `mock/mockAdapter.ts`, `protocol/events.ts`,
 `hooks/useChatStream.ts`). Grep gate: the repo must contain zero provider-name
 mentions before a public push.
+
+## TTS add-on delta (2026-08-03)
+
+`upstream/` carries the optional TTS "speak the response" add-on (adapter `speak?` capability,
+`PlayButton`, `MessageBubble.onSpeak`, `ChatThread.tts` prop) authored HERE as a delta on top of the
+`2ae23260` base, preserving the public-release generalization delta. This repo is the add-on's source of
+record; port it upstream to the chat-ui package if/when a re-sync is done. Spec: `docs/tts-addon-spec.md`.
