@@ -31,7 +31,7 @@
  *   server semantics: one emoji per (message, user); same-emoji POST
  *   toggles off; different-emoji POST replaces.
  */
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Icon } from '../primitives/Icon.js';
 
 export const REACTION_EMOJIS = ['👍', '❤️', '😢', '😮', '😂', '🙏'] as const;
@@ -126,6 +126,97 @@ export function CopyButton({
       className="invisible group-hover/msg:visible flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-mute shadow-sm transition-colors hover:border-accent hover:text-accent"
     >
       <Icon name={copied ? 'check' : 'copy'} size={12} />
+    </button>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────
+// PlayButton — hover-reveal ▶ that speaks an assistant message (TTS add-on)
+// ────────────────────────────────────────────────────────────────────
+
+/** One message plays at a time: starting a new playback stops the previous one. */
+let currentPlayer: { audio: HTMLAudioElement; url: string; stop: () => void } | null = null;
+/** Per-message audio cache — assistant bodies are immutable once persisted, so replaying a message
+ *  re-uses bytes and makes no second host call. */
+const speakCache = new Map<number, Blob>();
+
+function stopCurrentPlayer(): void {
+  if (currentPlayer) { const c = currentPlayer; currentPlayer = null; c.stop(); }
+}
+
+/**
+ * Hover-reveal play/stop toggle for assistant bubbles (same cluster style as Copy/Reply/Reaction).
+ * States: idle (▶) → loading (pulsing ▶ while the host resolves audio) → playing (⏸ = stop).
+ * The host resolves speech through the adapter's optional `speak` capability; a failure resets to
+ * idle silently (the reactions network-noise idiom) with a tooltip note.
+ */
+export function PlayButton({
+  text, messageId, speak,
+}: {
+  text: string | null | undefined;
+  messageId: number;
+  speak: (text: string, opts: { messageId: number; signal?: AbortSignal }) => Promise<Blob>;
+}): React.ReactElement {
+  const [state, setState] = useState<'idle' | 'loading' | 'playing'>('idle');
+  const [failed, setFailed] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const stop = (): void => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    stopCurrentPlayer();
+    setState('idle');
+  };
+
+  const doPlay = async (): Promise<void> => {
+    if (state !== 'idle') { stop(); return; }   // toggle: loading/playing → stop
+    const body = (text ?? '').trim();
+    if (!body) return;
+    setFailed(false);
+    stopCurrentPlayer();                         // stop any other message's playback
+    let blob = speakCache.get(messageId);
+    if (!blob) {
+      setState('loading');
+      const ac = new AbortController();
+      abortRef.current = ac;
+      try {
+        blob = await speak(body, { messageId, signal: ac.signal });
+        speakCache.set(messageId, blob);
+      } catch {
+        if (!ac.signal.aborted) setFailed(true); // aborts resolve silently
+        setState('idle');
+        return;
+      } finally {
+        if (abortRef.current === ac) abortRef.current = null;
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    const cleanup = (): void => { audio.pause(); URL.revokeObjectURL(url); };
+    currentPlayer = { audio, url, stop: () => { cleanup(); } };
+    audio.onended = () => { if (currentPlayer?.audio === audio) currentPlayer = null; URL.revokeObjectURL(url); setState('idle'); };
+    audio.onerror = () => { if (currentPlayer?.audio === audio) currentPlayer = null; URL.revokeObjectURL(url); setFailed(true); setState('idle'); };
+    try {
+      await audio.play();
+      setState('playing');
+    } catch {
+      cleanup(); currentPlayer = null; setFailed(true); setState('idle');
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={() => void doPlay()}
+      title={failed ? 'Speech unavailable' : state === 'idle' ? 'Speak message' : 'Stop'}
+      aria-label={state === 'idle' ? 'Speak message aloud' : 'Stop speech'}
+      className={
+        'invisible group-hover/msg:visible flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-mute shadow-sm transition-colors hover:border-accent hover:text-accent' +
+        (state === 'loading' ? ' animate-pulse' : '') +
+        (state === 'playing' ? ' !visible border-accent text-accent' : '')
+      }
+    >
+      <Icon name={state === 'playing' ? 'pause' : 'play'} size={12} />
     </button>
   );
 }

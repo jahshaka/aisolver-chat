@@ -164,6 +164,11 @@ export interface V2ChatThreadProps {
    *  Embedded narrow chats (BP columns) pass 2 for a taller two-line entry
    *  box like the main chat. */
   composerRows?: number;
+  /** TTS "speak the response" add-on. Opt-in (default off) — when on AND the adapter implements the
+   *  optional `speak` capability, assistant bubbles get a hover-reveal ▶ play action that speaks the
+   *  message (audio resolved host-side; the package never holds a speech key). Either half absent ⇒
+   *  the affordance is hidden — the composerAIAssist double-gate pattern. */
+  tts?: boolean;
 }
 
 // ────────────────────────────────────────────────────────────────────
@@ -198,9 +203,16 @@ function ChatThreadInner({
   hideBubbleActions = false,
   hideComposerExtras = false,
   composerRows,
+  tts = false,
 }: Omit<V2ChatThreadProps, 'adapter'>): React.ReactElement {
   const qc = useQueryClient();
   const adapter = useChatAdapter();
+  // TTS add-on (double gate): the `tts` prop must be on AND the adapter must implement the optional
+  // `speak` capability — either half absent hides the bubble ▶ affordance entirely.
+  const speakFn = tts && adapter.speak
+    ? (text: string, opts: { messageId: number; signal?: AbortSignal }) =>
+        adapter.speak!(text, { chatId, messageId: opts.messageId, signal: opts.signal })
+    : undefined;
 
   // Karsten 2026-06-01 (v1.615) — env-gate for dev-only chrome, now behind
   // adapter.devChrome() (W2 #1; the aisolver impl keeps the ['version']
@@ -295,6 +307,7 @@ function ChatThreadInner({
             chatId={chatId}
             navigate={navigate}
             onOpenArtifact={onOpenArtifact}
+            onSpeak={speakFn}
             onReply={(target) => {
               setReplyingTo(target);
               // Karsten 2026-06-02 — focus the composer after the

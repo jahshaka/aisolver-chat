@@ -189,6 +189,19 @@ export interface ChatTranscribe {
   transcribe(chatId: number, blob: Blob, opts?: { durationMs?: number }): Promise<string>;
 }
 
+/** TTS "speak the response" add-on (optional capability — see `speak?` below). The host owns the
+ *  speech engine + its key; the package only ever sees audio bytes. */
+export interface SpeakOptions {
+  chatId?: number;
+  /** Lets the host cache/associate audio per message. */
+  messageId?: number;
+  /** Voice id — default resolved host-side; the host clamps unknown values. */
+  voice?: string;
+  format?: 'mp3' | 'opus' | 'aac' | 'flac' | 'wav' | 'pcm';
+  /** Stop button aborts an in-flight speak (the markRead signal idiom). */
+  signal?: AbortSignal;
+}
+
 // ── Enrichment ───────────────────────────────────────────────────────
 
 /** OG/oEmbed link preview (`/api/url-preview`). Non-'ok' statuses render nothing. */
@@ -294,6 +307,9 @@ export interface ChatAdapter {
   /** Host-authed inline-image URL for `<img src>` (aisolver: cookie-authed same-origin path). */
   messageImageUrl(messageId: number): string;
   aiAssist?(kind: AiAssistKind, text: string, opts?: AiAssistOptions): Promise<string>;
+  /** Optional TTS capability: resolve `text` to spoken audio (the caller plays the Blob). Absent ⇒ the
+   *  package hides the per-message ▶ play affordance (risk #8 containment — the aiAssist rule). */
+  speak?(text: string, opts?: SpeakOptions): Promise<Blob>;
 
   // Ambient + env.
   ambient: ChatAmbientBus;

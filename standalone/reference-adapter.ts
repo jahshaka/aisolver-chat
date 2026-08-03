@@ -100,6 +100,9 @@ export interface ReferenceChatBackend {
   getOrchJobs?(): Promise<OrchJob[]>;
   cancelJob?(jobId: number): Promise<void>;
   uploadMedia?(chatId: number, file: File, kind: ChatMediaKind, opts?: { caption?: string }): Promise<void>;
+  /** Optional TTS hook — resolve text to spoken audio (e.g. POST your host /tts → audio Blob).
+   *  Present ⇒ the per-message ▶ play affordance lights up (with the thread's `tts` prop). */
+  speak?(text: string, opts?: { chatId?: number; messageId?: number; signal?: AbortSignal }): Promise<Blob>;
   transcribe?: ChatTranscribe;
 }
 
@@ -237,6 +240,9 @@ export function createReferenceChatAdapter(
       transcribe: () => Promise.resolve(''),
     },
     messageImageUrl: (messageId) => backend.messageImageUrl?.(messageId) ?? '',
+    // TTS add-on (optional-capability rule): expose `speak` ONLY when the backend implements it —
+    // present lights the bubble ▶ affordance; absent keeps it hidden (never a stub that throws).
+    ...(backend.speak ? { speak: (t: string, o?: { chatId?: number; messageId?: number; signal?: AbortSignal }) => backend.speak!(t, o) } : {}),
     ambient,
 
     // Extras for the host (not part of the contract):
