@@ -14,7 +14,7 @@
 // Script-tag hosts still add the <link> themselves — JS never injects styles.
 import './styles.css';
 
-export { mountChat, type MountChatOptions, type MountedChat } from './mount.js';
+export { mountChat, type MountChatOptions, type MountedChat, type ChatTheme } from './mount.js';
 export {
   createReferenceChatAdapter,
   type ReferenceChatBackend,
