@@ -60,3 +60,69 @@ non-streaming turn shape) over ~3 host functions. Hosts with richer backends
 Embed knobs are `V2ChatThread` props (the same ones aisolver's BI right column
 uses): `embedded`, `hideBubbleActions`, `hideComposerExtras`, `composerRows`,
 `composerAIAssist`, `tts` (with a backend `speak` hook — the host resolves text to an audio Blob; the ▶ play button appears on assistant bubbles only when both are present, and, if a `speakConfig` policy hook is also provided, only when the host reports `{enabled:true}` — i.e. its speech key is actually configured), … — pass them through `mountChat`.
+
+## Streaming hosts — the SSE turn transport
+
+Hosts whose turn route streams server-sent events don't implement the
+lifecycle plumbing themselves: `createSseTurnTransport` is the protocol's
+streaming transport as a factory. Supply the request shape, override the
+reference adapter's buffered `sendTurn`, done — terminal-clause enforcement,
+verbatim frame forwarding (`stream_reset`, `skills_active`, `tool_*` all pass
+through), silent-close synthesis, 409→`turn_in_progress` rejection mapping,
+stop-as-view-detach, and late-subscriber replay all come with it.
+
+```js
+var adapter = AisolverChat.createReferenceChatAdapter(backend, { agent: agent });
+adapter.sendTurn = AisolverChat.createSseTurnTransport({
+  request: function (chatId, body) {
+    return {
+      url: '/api/chat/sessions/' + chatId + '/turn',
+      init: { method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: body }) },
+    };
+  },
+});
+```
+
+Wire contract: `event:` = the lifecycle kind, `data:` = its JSON payload,
+frames separated by a blank line, one terminal event per turn (a stream that
+closes silently is synthesized into one).
+
+## Embedding notes (learned from live integrations)
+
+- **CSS isolation.** The stylesheet carries Tailwind preflight — `<link>`ing
+  it into an existing page restyles the whole page. Embed hosts with their own
+  chrome should mount in a same-origin IFRAME (session cookies still ride) and
+  put the `<link>` there. A preflight-scoped build is possible future work;
+  until then the iframe is the supported pattern.
+- **Cache-bust the bundle.** If you serve the IIFE with a max-age, append a
+  content hash to the URL (`aisolver-chat.iife.js?v=<sha8>`) — a redeploy
+  otherwise leaves browsers on the old harness for the cache lifetime
+  (observed live: a new feature's button silently missing for an hour).
+- **Read-only mounts are legal.** `sendMessage`/`sendTurn` may reject with an
+  explanatory error (e.g. a transcript viewer for a multi-agent deliberation);
+  the thread renders history and the roster normally.
+- **Theming.** Prefer `mountChat({ theme })` / `handle.setTheme()` over
+  toggling the `.dark` class yourself — the class convention works but is the
+  implementation, not the interface.
+
+## Consuming this library — wrap it, don't fork it
+
+This package is a **generic agentic chat harness**: it owns the conversation
+surface and the adapter protocol, and NOTHING about your domain. The intended
+shape for every consumer:
+
+1. **Vendor built artifacts from `dist/`** (or import the package) — never
+   copy sources into your app, never patch the bundle.
+2. **All your plumbing lives in YOUR adapter/backend** — transport, auth,
+   domain message mapping, custom capabilities like TTS voice selection.
+   If you can't express something through `ChatAdapter` + mount props, that
+   is a library gap, not an invitation to hack around it.
+3. **Record provenance when you vendor** — the commit you built from, next to
+   the artifacts — so drift is auditable (`vendor/chat-ui/PROVENANCE` in the
+   minds repo is the pattern).
+4. **Upstream your needs.** Generic capability gaps become features HERE
+   (authored, versioned, released to every consumer); app-specific needs stay
+   in your app. When in doubt, open the question before building — the
+   library grows as a technology only if integrations feed it.

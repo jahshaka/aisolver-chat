@@ -21,6 +21,11 @@ export {
   type ReferenceSendResult,
   type ReferenceAdapterOptions,
 } from './reference-adapter.js';
+export {
+  createSseTurnTransport,
+  type SseTurnRequest,
+  type SseTurnTransportOptions,
+} from './sse-transport.js';
 
 // The upstream surface, verbatim (components + protocol + shim exports).
 export * from '@aisolver/chat-ui';
